@@ -1,0 +1,171 @@
+{% extends 'projets/base.html' %}
+{% block title %}Inscription — PFE{% endblock %}
+
+{% block extra_css %}
+.auth-layout { display: grid; grid-template-columns: 1fr 460px; gap: 4rem; align-items: start; padding-top: .5rem; }
+.auth-aside-title { font-family: var(--ff-display); font-size: 2.2rem; font-weight: 700; color: var(--slate); line-height: 1.15; margin-bottom: 1rem; }
+.auth-aside-title em { font-style: italic; color: var(--gold); }
+.feat { display: flex; align-items: flex-start; gap: .8rem; margin-bottom: 1rem; }
+.feat-ico { width: 36px; height: 36px; border-radius: var(--r-sm); display: flex; align-items: center; justify-content: center; font-size: .95rem; flex-shrink: 0; margin-top: 2px; }
+.feat-title { font-size: .875rem; font-weight: 600; color: var(--slate); margin-bottom: .15rem; }
+.feat-desc  { font-size: .8rem; color: var(--muted); line-height: 1.5; }
+.auth-card  { background: #fff; border: 1px solid var(--border); border-radius: var(--r-xl); padding: 2.1rem; box-shadow: var(--shadow-md); }
+
+/* Role selector */
+.role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; margin-bottom: 1.35rem; }
+.role-opt  { position: relative; }
+.role-opt input { position: absolute; opacity: 0; width: 0; height: 0; }
+.role-label {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  border: 1.5px solid var(--border-2); border-radius: var(--r-md); padding: 1rem .75rem;
+  cursor: pointer; transition: all var(--ease);
+}
+.role-label:hover { border-color: var(--muted); }
+.role-opt input:checked ~ .role-label { border-color: var(--gold); background: rgba(181,136,42,.04); }
+.role-opt input:checked ~ .role-label .rl-name { color: var(--gold); }
+.rl-ico  { font-size: 1.5rem; margin-bottom: .35rem; }
+.rl-name { font-size: .83rem; font-weight: 700; color: var(--slate); display: block; }
+.rl-desc { font-size: .73rem; color: var(--muted); display: block; margin-top: .1rem; }
+
+.pwd-wrap { position: relative; }
+.pwd-wrap input { padding-right: 2.8rem; }
+.pwd-eye { position: absolute; right: .75rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--muted); padding: 0; font-size: .95rem; }
+.pwd-eye:hover { color: var(--slate); }
+
+.auth-sep { display: flex; align-items: center; gap: .7rem; font-size: .78rem; color: var(--muted); margin: 1.1rem 0; }
+.auth-sep::before, .auth-sep::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+@media(max-width:900px){ .auth-layout { grid-template-columns: 1fr; } .auth-aside { display: none; } }
+{% endblock %}
+
+{% block content %}
+<div class="auth-layout fade-up">
+
+  {# ── ASIDE ── #}
+  <div class="auth-aside">
+    <div class="eyebrow mb-4">Plateforme PFE</div>
+    <h1 class="auth-aside-title">Rejoignez la<br>communauté <em>académique</em><br>de Douala.</h1>
+    <p class="mb-6" style="font-size:.93rem;color:var(--slate-3);line-height:1.75;">Créez votre compte et accédez à l'ensemble des projets de fin d'études proposés par nos enseignants chercheurs.</p>
+
+    <div class="feat">
+      <div class="feat-ico" style="background:var(--gold-pale);"><i class="bi bi-mortarboard" style="color:var(--gold);"></i></div>
+      <div>
+        <div class="feat-title">Pour les enseignants</div>
+        <p class="feat-desc">Publiez vos projets, définissez les compétences requises et sélectionnez vos étudiants.</p>
+      </div>
+    </div>
+    <div class="feat">
+      <div class="feat-ico" style="background:var(--teal-pale);"><i class="bi bi-person-badge" style="color:var(--teal);"></i></div>
+      <div>
+        <div class="feat-title">Pour les étudiants</div>
+        <p class="feat-desc">Parcourez les sujets disponibles, filtrez par domaine et postulez directement en ligne.</p>
+      </div>
+    </div>
+    <div class="feat">
+      <div class="feat-ico" style="background:var(--green-pale);"><i class="bi bi-shield-check" style="color:var(--green);"></i></div>
+      <div>
+        <div class="feat-title">Sécurisé & officiel</div>
+        <p class="feat-desc">Plateforme officielle du département Informatique. Accès par rôle, données chiffrées.</p>
+      </div>
+    </div>
+  </div>
+
+  {# ── FORM CARD ── #}
+  <div class="auth-card fade-up fade-up-1">
+    <h2 style="font-family:var(--ff-display);font-size:1.55rem;margin-bottom:.25rem;">Créer un compte</h2>
+    <p class="txt-sm txt-muted mb-6">Rejoignez la plateforme PFE de l'Université de Douala</p>
+
+    {# Rôle visuel #}
+    <div class="form-group">
+      <label class="form-label req">Je suis</label>
+      <div class="role-grid">
+        <div class="role-opt">
+          <input type="radio" name="role_visual" id="rv_student" value="student" checked>
+          <label class="role-label" for="rv_student">
+            <span class="rl-ico">🎓</span>
+            <span class="rl-name">Étudiant</span>
+            <span class="rl-desc">Je cherche projet</span>
+          </label>
+        </div>
+        <div class="role-opt">
+          <input type="radio" name="role_visual" id="rv_teacher" value="teacher">
+          <label class="role-label" for="rv_teacher">
+            <span class="rl-ico">👨‍🏫</span>
+            <span class="rl-name">Enseignant</span>
+            <span class="rl-desc">Je propose des sujets</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {{ form.role.as_hidden }}
+
+      <div class="form-row fr-2">
+        <div class="form-group">
+          <label class="form-label req">Prénom</label>
+          <input type="text" name="first_name" value="{{ form.first_name.value|default:'' }}" class="form-control {% if form.first_name.errors %}err{% endif %}" placeholder="Marie">
+          {% if form.first_name.errors %}<div class="form-error"><i class="bi bi-exclamation-circle"></i>{{ form.first_name.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label req">Nom</label>
+          <input type="text" name="last_name" value="{{ form.last_name.value|default:'' }}" class="form-control {% if form.last_name.errors %}err{% endif %}" placeholder="Nguema">
+          {% if form.last_name.errors %}<div class="form-error"><i class="bi bi-exclamation-circle"></i>{{ form.last_name.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label req">Nom d'utilisateur</label>
+        <input type="text" name="username" value="{{ form.username.value|default:'' }}" class="form-control {% if form.username.errors %}err{% endif %}" placeholder="marie.nguema" autocomplete="username">
+        {% if form.username.errors %}<div class="form-error"><i class="bi bi-exclamation-circle"></i>{{ form.username.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label req">Adresse email</label>
+        <input type="email" name="email" value="{{ form.email.value|default:'' }}" class="form-control {% if form.email.errors %}err{% endif %}" placeholder="m.nguema@univ-douala.cm">
+        {% if form.email.errors %}<div class="form-error"><i class="bi bi-exclamation-circle"></i>{{ form.email.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-row fr-2">
+        <div class="form-group">
+          <label class="form-label req">Mot de passe</label>
+          <div class="pwd-wrap">
+            <input type="password" name="password1" id="p1" class="form-control {% if form.password1.errors %}err{% endif %}" placeholder="••••••••" autocomplete="new-password">
+            <button type="button" class="pwd-eye" onclick="togglePwd('p1',this)"><i class="bi bi-eye"></i></button>
+          </div>
+          {% if form.password1.errors %}<div class="form-error"><i class="bi bi-exclamation-circle"></i>{{ form.password1.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label req">Confirmer</label>
+          <input type="password" name="password2" class="form-control {% if form.password2.errors %}err{% endif %}" placeholder="••••••••" autocomplete="new-password">
+          {% if form.password2.errors %}<div class="form-error"><i class="bi bi-exclamation-circle"></i>{{ form.password2.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+      <p class="form-hint mb-4"><i class="bi bi-info-circle"></i> Min. 8 caractères, ne doit pas être trop simple.</p>
+
+      <button type="submit" class="btn btn-primary btn-block" style="padding:.72rem;">
+        <i class="bi bi-person-check"></i> Créer mon compte
+      </button>
+    </form>
+
+    <div class="auth-sep">ou</div>
+    <p class="text-center txt-sm txt-muted">Déjà inscrit(e) ? <a href="{% url 'login' %}" style="color:var(--gold);font-weight:600;">Se connecter →</a></p>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('input[name="role_visual"]').forEach(r => {
+  r.addEventListener('change', () => {
+    document.querySelector('input[name="role"]').value = r.value;
+  });
+});
+function togglePwd(id, btn) {
+  const f = document.getElementById(id);
+  const show = f.type === 'password';
+  f.type = show ? 'text' : 'password';
+  btn.querySelector('i').className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+}
+</script>
+{% endblock %}

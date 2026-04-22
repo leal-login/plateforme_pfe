@@ -1,0 +1,52 @@
+{% extends 'projets/base.html' %}
+{% block title %}Supprimer — {{ projet.title }}{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:center;padding-top:1.5rem;">
+  <div style="max-width:500px;width:100%;" class="fade-up">
+
+    <div class="breadcrumb mb-4">
+      <a href="{% url 'dashboard' %}"><i class="bi bi-grid-1x2"></i></a><span class="breadcrumb-sep">/</span>
+      <a href="{% url 'detail_projet' projet.pk %}">{{ projet.title|truncatechars:30 }}</a><span class="breadcrumb-sep">/</span>
+      <span>Supprimer</span>
+    </div>
+
+    <div class="card text-center" style="border-color:rgba(131,32,32,.25);">
+
+      <div style="width:62px;height:62px;background:var(--red-pale);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;font-size:1.5rem;color:var(--red);">
+        <i class="bi bi-trash3"></i>
+      </div>
+
+      <h2 style="font-family:var(--ff-display);font-size:1.4rem;margin-bottom:.6rem;">Supprimer ce projet ?</h2>
+
+      <div style="background:var(--ivory-2);border:1px solid var(--border);border-radius:var(--r-md);padding:.85rem 1.1rem;margin-bottom:1.25rem;text-align:left;">
+        <p class="txt-xs txt-muted mb-1">Projet concerné</p>
+        <p style="font-family:var(--ff-display);font-weight:700;color:var(--slate);font-size:1rem;margin:0;">{{ projet.title }}</p>
+        <div class="flex gap-3 txt-xs txt-muted mt-2 flex-wrap">
+          <span><i class="bi bi-tag"></i> {{ projet.get_domain_display }}</span>
+          <span><i class="bi bi-people"></i> {{ projet.applications.count }} candidature{{ projet.applications.count|pluralize }}</span>
+          <span><i class="bi bi-calendar"></i> {{ projet.created_at|date:"d/m/Y" }}</span>
+        </div>
+      </div>
+
+      <div class="alert alert-danger" style="text-align:left;margin-bottom:1.5rem;">
+        <span class="alert-ico"><i class="bi bi-exclamation-triangle"></i></span>
+        <div class="alert-body">
+          Cette action est <strong>irréversible</strong>. Le projet et l'ensemble de ses candidatures ({{ projet.applications.count }}) seront définitivement supprimés.
+        </div>
+      </div>
+
+      <form method="post" style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-lg">
+          <i class="bi bi-trash"></i> Confirmer la suppression
+        </button>
+        <a href="{% url 'detail_projet' projet.pk %}" class="btn btn-outline btn-lg">
+          Annuler
+        </a>
+      </form>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

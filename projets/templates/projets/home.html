@@ -1,0 +1,249 @@
+{% extends 'projets/base.html' %}
+{% block title %}Accueil — PFE Université de Douala{% endblock %}
+
+{% block extra_css %}
+/* ── HERO ── */
+.hero { padding: 4.5rem 0 3.5rem; position: relative; overflow: hidden; }
+.hero-mesh {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(ellipse 55% 55% at 85% 15%, rgba(181,136,42,.07) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 10% 85%, rgba(30,107,107,.06) 0%, transparent 60%);
+}
+.hero-grid {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: .45;
+  background-image: linear-gradient(var(--border) 1px, transparent 1px),
+                    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, black 0%, transparent 70%);
+}
+.hero-inner { position: relative; z-index: 1; }
+.hero-layout { display: grid; grid-template-columns: 1fr 400px; gap: 3rem; align-items: center; }
+
+.hero-kicker {
+  display: inline-flex; align-items: center; gap: .55rem;
+  background: #fff; border: 1px solid var(--border); border-radius: 40px;
+  padding: .3rem .8rem .3rem .45rem;
+  font-family: var(--ff-mono); font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  box-shadow: var(--shadow-xs); margin-bottom: 1.5rem;
+}
+.pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pls 2.2s infinite; }
+@keyframes pls { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
+
+.hero-title {
+  font-family: var(--ff-display); font-weight: 700;
+  font-size: clamp(2.6rem, 5.5vw, 4rem);
+  line-height: 1.09; letter-spacing: -.01em;
+  color: var(--slate); margin-bottom: 1.1rem;
+}
+.hero-title em { font-style: italic; color: var(--gold); }
+.hero-lead { font-size: 1rem; color: var(--slate-3); max-width: 520px; line-height: 1.8; margin-bottom: 2rem; }
+.hero-cta { display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; }
+.hero-trust { display: flex; gap: 1.25rem; flex-wrap: wrap; margin-top: 1.5rem; }
+.trust-item { display: flex; align-items: center; gap: .4rem; font-size: .78rem; color: var(--muted); }
+
+/* Mini stat cards on right */
+.hero-cards { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.hc { background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg); padding: 1.1rem 1.25rem; box-shadow: var(--shadow-sm); }
+.hc:nth-child(2n) { margin-top: 1.25rem; }
+.hc-ico { width: 34px; height: 34px; border-radius: var(--r-sm); display: flex; align-items: center; justify-content: center; font-size: .95rem; margin-bottom: .65rem; }
+.hc-val { font-family: var(--ff-display); font-size: 1.75rem; font-weight: 700; color: var(--slate); line-height: 1; }
+.hc-lbl { font-family: var(--ff-mono); font-size: .61rem; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin-top: .15rem; }
+
+/* Projects grid */
+.proj-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.1rem; }
+@media(max-width:900px){ .proj-grid { grid-template-columns: repeat(2,1fr); } }
+@media(max-width:560px){ .proj-grid { grid-template-columns: 1fr; } }
+
+.proj-card {
+  background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg);
+  padding: 1.35rem; display: flex; flex-direction: column;
+  text-decoration: none; color: inherit;
+  transition: all var(--ease);
+}
+.proj-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); border-color: var(--border-2); }
+.proj-card:hover .pc-arr { opacity: 1; transform: translateX(0); }
+.pc-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: .6rem; }
+.pc-domain { font-family: var(--ff-mono); font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.pc-title { font-family: var(--ff-display); font-size: 1.05rem; font-weight: 700; color: var(--slate); line-height: 1.25; margin-bottom: .5rem; }
+.pc-desc  { font-size: .82rem; color: var(--slate-3); line-height: 1.65; flex: 1; margin-bottom: .85rem; }
+.pc-foot  { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+.pc-teacher { display: flex; align-items: center; gap: .4rem; font-size: .77rem; color: var(--muted); }
+.mini-avatar { width: 22px; height: 22px; border-radius: 50%; background: var(--ivory-2); border: 1px solid var(--border); font-family: var(--ff-mono); font-size: .55rem; display: flex; align-items: center; justify-content: center; color: var(--slate-3); }
+.pc-arr { opacity: 0; transform: translateX(-5px); transition: all var(--ease); color: var(--gold); }
+.pc-deadline { display: flex; align-items: center; gap: .3rem; font-family: var(--ff-mono); font-size: .65rem; color: var(--muted); margin-top: .7rem; padding-top: .7rem; border-top: 1px solid var(--border); }
+
+/* How it works */
+.how-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.3rem; margin-top: 1.8rem; }
+@media(max-width:700px){ .how-grid { grid-template-columns: 1fr; } }
+.how-card { background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg); padding: 1.6rem; position: relative; }
+.how-num  { font-family: var(--ff-display); font-size: 3.5rem; font-weight: 700; color: var(--ivory-3); position: absolute; top: .4rem; right: 1rem; line-height: 1; user-select: none; }
+.how-ico  { width: 42px; height: 42px; border-radius: var(--r-md); display: flex; align-items: center; justify-content: center; font-size: 1.15rem; margin-bottom: .9rem; position: relative; z-index: 1; }
+.how-title { font-size: .95rem; font-weight: 700; color: var(--slate); margin-bottom: .4rem; position: relative; z-index: 1; }
+.how-desc  { font-size: .83rem; color: var(--slate-3); line-height: 1.65; position: relative; z-index: 1; }
+
+/* CTA band */
+.cta-band {
+  margin-top: 5rem; background: var(--slate); border-radius: var(--r-xl);
+  padding: 3rem 3rem; display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap;
+}
+.cta-band h2 { font-family: var(--ff-display); font-size: 1.9rem; color: var(--ivory); margin-bottom: .4rem; }
+.cta-band p  { color: rgba(248,245,239,.6); font-size: .92rem; max-width: 420px; }
+
+@media(max-width:900px){
+  .hero-layout { grid-template-columns: 1fr; }
+  .hero-cards  { display: none; }
+}
+{% endblock %}
+
+{% block content %}
+
+{# ── HERO ── #}
+<section class="hero">
+  <div class="hero-mesh"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-inner">
+    <div class="hero-layout">
+      <div>
+        <div class="hero-kicker fade-up"><span class="pulse-dot"></span>Année académique 2025–2026</div>
+        <h1 class="hero-title fade-up fade-up-1">
+          Vos differents projets<br>d'études, <em>simplement</em><br>orchestrés.
+        </h1>
+        <p class="hero-lead fade-up fade-up-2">
+          La plateforme officielle de l'Université de Douala pour la soumission de projets par les enseignants et les candidatures en ligne des étudiants.
+        </p>
+        <div class="hero-cta fade-up fade-up-3">
+          <a href="{% url 'liste_projets' %}" class="btn btn-primary btn-lg">
+            <i class="bi bi-collection"></i> Explorer les projets
+          </a>
+          {% if not user.is_authenticated %}
+          <a href="{% url 'inscription' %}" class="btn btn-outline btn-lg">
+            Créer un compte <i class="bi bi-arrow-right"></i>
+          </a>
+          {% else %}
+          <a href="{% url 'dashboard' %}" class="btn btn-outline btn-lg">
+            Mon dashboard <i class="bi bi-arrow-right"></i>
+          </a>
+          {% endif %}
+        </div>
+        <div class="hero-trust fade-up fade-up-4">
+          <span class="trust-item"><i class="bi bi-shield-check" style="color:var(--green);"></i> Sécurisé</span>
+          <span class="trust-item"><i class="bi bi-lock" style="color:var(--gold);"></i> Données protégées</span>
+          <span class="trust-item"><i class="bi bi-person-check" style="color:var(--teal);"></i> Accès par rôle</span>
+        </div>
+      </div>
+
+      {# Mini cards stats #}
+      <div class="hero-cards fade-up fade-up-2">
+        <div class="hc">
+          <div class="hc-ico" style="background:var(--gold-pale);"><i class="bi bi-collection" style="color:var(--gold);"></i></div>
+          <div class="hc-val">{{ total_projets }}</div>
+          <div class="hc-lbl">Projets ouverts</div>
+        </div>
+        <div class="hc">
+          <div class="hc-ico" style="background:var(--teal-pale);"><i class="bi bi-mortarboard" style="color:var(--teal);"></i></div>
+          <div class="hc-val">{{ total_enseignants }}</div>
+          <div class="hc-lbl">Enseignants</div>
+        </div>
+        <div class="hc">
+          <div class="hc-ico" style="background:var(--green-pale);"><i class="bi bi-person-badge" style="color:var(--green);"></i></div>
+          <div class="hc-val">{{ total_etudiants }}</div>
+          <div class="hc-lbl">Étudiants inscrits</div>
+        </div>
+        <div class="hc">
+          <div class="hc-ico" style="background:var(--ivory-2);"><i class="bi bi-send-check" style="color:var(--muted);"></i></div>
+          <div class="hc-val">{{ total_candidatures|default:"—" }}</div>
+          <div class="hc-lbl">Candidatures</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ── PROJETS RÉCENTS ── #}
+{% if projets_recents %}
+<section style="margin-top:3rem;">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <div class="eyebrow mb-2">Dernières publications</div>
+      <h2>Projets disponibles</h2>
+    </div>
+    <a href="{% url 'liste_projets' %}" class="btn btn-outline btn-sm">
+      Voir tous <i class="bi bi-arrow-right"></i>
+    </a>
+  </div>
+
+  <div class="proj-grid">
+    {% for projet in projets_recents %}
+    <a href="{% url 'detail_projet' projet.pk %}" class="proj-card fade-up" style="animation-delay:{{ forloop.counter0 }}0ms">
+      <div class="pc-top">
+        <span class="pc-domain">{{ projet.get_domain_display }}</span>
+        <span class="status status-{{ projet.status }}">{{ projet.get_status_display }}</span>
+      </div>
+      <h3 class="pc-title">{{ projet.title }}</h3>
+      <p class="pc-desc">{{ projet.description|truncatechars:100 }}</p>
+      {% if projet.skills %}
+      <div class="tags mb-3">{% for s in projet.skills|slice:":3" %}<span class="tag">{{ s }}</span>{% endfor %}</div>
+      {% endif %}
+      <div class="pc-foot">
+        <div class="pc-teacher">
+          <div class="mini-avatar">{{ projet.teacher.first_name|first|upper }}{{ projet.teacher.last_name|first|upper }}</div>
+          {{ projet.teacher.get_full_name|default:projet.teacher.username }}
+        </div>
+        <i class="bi bi-arrow-right pc-arr"></i>
+      </div>
+      {% if projet.deadline %}
+      <div class="pc-deadline"><i class="bi bi-calendar3"></i> Date limite : {{ projet.deadline|date:"d/m/Y" }}</div>
+      {% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{# ── COMMENT ÇA MARCHE ── #}
+<section style="margin-top:5rem;">
+  <div class="text-center">
+    <div class="eyebrow mb-3">Mode d'emploi</div>
+    <h2>Comment ça fonctionne ?</h2>
+    <p class="txt-sm txt-muted mt-2" style="max-width:460px;margin:.5rem auto 0;">Trois étapes pour connecter enseignants et étudiants autour des projets de fin d'études.</p>
+  </div>
+  <div class="how-grid">
+    <div class="how-card fade-up fade-up-1">
+      <div class="how-num">01</div>
+      <div class="how-ico" style="background:var(--gold-pale);"><i class="bi bi-person-plus" style="color:var(--gold);"></i></div>
+      <div class="how-title">Créer un compte</div>
+      <p class="how-desc">Inscrivez-vous en tant qu'étudiant ou enseignant. Votre rôle détermine vos accès et fonctionnalités disponibles.</p>
+    </div>
+    <div class="how-card fade-up fade-up-2">
+      <div class="how-num">02</div>
+      <div class="how-ico" style="background:var(--teal-pale);"><i class="bi bi-collection" style="color:var(--teal);"></i></div>
+      <div class="how-title">Soumettre ou explorer</div>
+      <p class="how-desc">Les enseignants publient leurs sujets avec compétences requises et deadline. Les étudiants parcourent et filtrent les offres.</p>
+    </div>
+    <div class="how-card fade-up fade-up-3">
+      <div class="how-num">03</div>
+      <div class="how-ico" style="background:var(--green-pale);"><i class="bi bi-check2-all" style="color:var(--green);"></i></div>
+      <div class="how-title">Postuler & collaborer</div>
+      <p class="how-desc">Les étudiants envoient leur lettre de motivation. Les enseignants sélectionnent et le projet démarre.</p>
+    </div>
+  </div>
+</section>
+
+{# ── CTA BAND ── #}
+<div class="cta-band">
+  <div>
+    <h2>Prêt à commencer ?</h2>
+    <p>Rejoignez la communauté académique de l'Université de Douala et donnez vie à vos projets.</p>
+  </div>
+  {% if not user.is_authenticated %}
+  <div class="flex gap-3 flex-wrap">
+    <a href="{% url 'inscription' %}" class="btn btn-gold btn-lg"><i class="bi bi-person-plus"></i> S'inscrire gratuitement</a>
+    <a href="{% url 'login' %}" class="btn btn-sm" style="color:rgba(248,245,239,.65);border-color:rgba(248,245,239,.2);">Déjà inscrit ? →</a>
+  </div>
+  {% else %}
+  <a href="{% url 'liste_projets' %}" class="btn btn-gold btn-lg"><i class="bi bi-collection"></i> Explorer les projets</a>
+  {% endif %}
+</div>
+
+{% endblock %}

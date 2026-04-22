@@ -1,0 +1,294 @@
+{% extends 'projets/base.html' %}
+{% block title %}{{ projet.title }} — PFE{% endblock %}
+
+{% block extra_css %}
+.detail-grid { display: grid; grid-template-columns: 1fr 320px; gap: 2rem; align-items: start; }
+.detail-sidebar { display: flex; flex-direction: column; gap: 1rem; }
+
+/* Hero card */
+.proj-hero { background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg); padding: 1.85rem; margin-bottom: 1.35rem; }
+.proj-title { font-family: var(--ff-display); font-size: 1.75rem; font-weight: 700; color: var(--slate); line-height: 1.2; margin-bottom: .8rem; }
+.info-grid  { display: grid; grid-template-columns: repeat(3,1fr); gap: .7rem; margin-top: 1.25rem; }
+.info-box   { background: var(--ivory-2); border-radius: var(--r-md); padding: .75rem 1rem; }
+.info-lbl   { font-family: var(--ff-mono); font-size: .59rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: .28rem; }
+.info-val   { font-size: .875rem; font-weight: 600; color: var(--slate); display: flex; align-items: center; gap: .35rem; }
+
+/* Tabs */
+.tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 1.4rem; }
+.tab-btn { background: none; border: none; cursor: pointer; font-family: var(--ff-body); font-size: .83rem; font-weight: 600; color: var(--muted); padding: .6rem 1rem; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all var(--ease); }
+.tab-btn:hover { color: var(--slate); }
+.tab-btn.on { color: var(--slate); border-bottom-color: var(--slate); }
+.tab-pane { display: none; }
+.tab-pane.on { display: block; }
+
+.section-card  { background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg); padding: 1.6rem; margin-bottom: 1rem; }
+.sc-title { font-size: .875rem; font-weight: 700; color: var(--slate); margin-bottom: .9rem; display: flex; align-items: center; gap: .5rem; }
+.sc-title i { color: var(--gold); }
+.proj-desc { font-size: .875rem; color: var(--slate-3); line-height: 1.85; white-space: pre-line; }
+
+/* Application cards */
+.app-card { border: 1px solid var(--border); border-radius: var(--r-md); padding: 1.15rem; margin-bottom: .75rem; }
+.app-card:hover { border-color: var(--border-2); }
+.app-top    { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: .75rem; flex-wrap: wrap; gap: .5rem; }
+.app-stu    { display: flex; align-items: center; gap: .6rem; }
+.app-av     { width: 34px; height: 34px; border-radius: 50%; background: var(--slate); color: var(--gold); font-family: var(--ff-display); font-size: .85rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.app-name   { font-size: .875rem; font-weight: 600; color: var(--slate); }
+.app-date   { font-family: var(--ff-mono); font-size: .72rem; color: var(--muted); }
+.app-motive { font-size: .83rem; color: var(--slate-3); line-height: 1.7; background: var(--ivory); border-radius: var(--r-sm); padding: .8rem; margin-bottom: .75rem; }
+.app-acts   { display: flex; gap: .45rem; }
+
+/* Sidebar */
+.apply-card { background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg); padding: 1.4rem; box-shadow: var(--shadow-md); }
+.apply-top  { text-align: center; padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); }
+.spots-big  { font-family: var(--ff-display); font-size: 2.5rem; font-weight: 700; color: var(--slate); line-height: 1; }
+.spots-sub  { font-family: var(--ff-mono); font-size: .61rem; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin-top: .2rem; }
+
+.teacher-card { background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg); padding: 1.25rem; }
+.t-av   { width: 46px; height: 46px; border-radius: 50%; background: var(--slate); color: var(--gold); font-family: var(--ff-display); font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.t-name { font-size: .92rem; font-weight: 700; color: var(--slate); }
+.t-role { font-family: var(--ff-mono); font-size: .65rem; color: var(--muted); }
+
+.deadline-card {
+  background: var(--gold-pale); border: 1px solid rgba(181,136,42,.25); border-radius: var(--r-lg);
+  padding: 1rem 1.15rem; display: flex; align-items: center; gap: .8rem;
+}
+.dl-ico  { width: 38px; height: 38px; background: var(--gold); border-radius: var(--r-sm); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1rem; flex-shrink: 0; }
+.dl-date { font-family: var(--ff-display); font-size: 1.05rem; font-weight: 700; color: var(--slate); }
+.dl-lbl  { font-family: var(--ff-mono); font-size: .62rem; letter-spacing: .07em; text-transform: uppercase; color: var(--gold); }
+
+@media(max-width:880px){ .detail-grid { grid-template-columns: 1fr; } .detail-sidebar { position:static; } .info-grid { grid-template-columns:1fr 1fr; } }
+@media(max-width:480px){ .info-grid { grid-template-columns:1fr; } }
+{% endblock %}
+
+{% block content %}
+
+<div class="breadcrumb mb-4 fade-up">
+  <a href="{% url 'home' %}"><i class="bi bi-house"></i></a><span class="breadcrumb-sep">/</span>
+  <a href="{% url 'liste_projets' %}">Projets</a><span class="breadcrumb-sep">/</span>
+  <span>{{ projet.title|truncatechars:38 }}</span>
+</div>
+
+<div class="detail-grid">
+
+  {# ── MAIN ── #}
+  <div>
+
+    {# Hero card #}
+    <div class="proj-hero fade-up">
+      <div class="flex items-start justify-between flex-wrap gap-2 mb-3">
+        <div class="flex gap-2 flex-wrap">
+          <span style="background:var(--ivory-2);border:1px solid var(--border);border-radius:40px;padding:.2rem .7rem;font-family:var(--ff-mono);font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);">
+            <i class="bi bi-tag"></i> {{ projet.get_domain_display }}
+          </span>
+          <span class="status status-{{ projet.status }}">{{ projet.get_status_display }}</span>
+        </div>
+        {% if user.is_authenticated and user.role == 'teacher' and projet.teacher == user %}
+        <div class="flex gap-2">
+          <a href="{% url 'modifier_projet' projet.pk %}" class="btn btn-outline btn-sm"><i class="bi bi-pencil"></i> Modifier</a>
+          <a href="{% url 'supprimer_projet' projet.pk %}" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></a>
+        </div>
+        {% endif %}
+      </div>
+      <h1 class="proj-title">{{ projet.title }}</h1>
+      <p style="font-size:.875rem;color:var(--slate-3);line-height:1.7;">{{ projet.description|truncatechars:200 }}</p>
+      <div class="info-grid">
+        <div class="info-box">
+          <div class="info-lbl">Encadrant</div>
+          <div class="info-val"><i class="bi bi-person"></i> {{ projet.teacher.get_full_name|default:projet.teacher.username }}</div>
+        </div>
+        <div class="info-box">
+          <div class="info-lbl">Places</div>
+          <div class="info-val"><i class="bi bi-people"></i> {{ projet.accepted_count }}/{{ projet.max_students }}</div>
+        </div>
+        <div class="info-box">
+          <div class="info-lbl">Publié le</div>
+          <div class="info-val"><i class="bi bi-calendar"></i> {{ projet.created_at|date:"d/m/Y" }}</div>
+        </div>
+        {% if projet.deadline %}
+        <div class="info-box" style="grid-column:span 2;">
+          <div class="info-lbl">Date limite</div>
+          <div class="info-val" style="color:var(--gold);"><i class="bi bi-calendar-x"></i> {{ projet.deadline|date:"d/m/Y" }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {# Tabs #}
+    <div class="tabs fade-up">
+      <button class="tab-btn on" onclick="switchTab('desc',this)"><i class="bi bi-file-text"></i> Description</button>
+      <button class="tab-btn" onclick="switchTab('comp',this)"><i class="bi bi-tools"></i> Compétences</button>
+      {% if user.is_authenticated and user.role == 'teacher' and projet.teacher == user %}
+      <button class="tab-btn" onclick="switchTab('cands',this)">
+        <i class="bi bi-people"></i> Candidatures
+        {% if projet.applications.count %}<span style="background:var(--gold);color:#fff;border-radius:40px;padding:.08rem .42rem;font-size:.62rem;font-family:var(--ff-mono);margin-left:.3rem;">{{ projet.applications.count }}</span>{% endif %}
+      </button>
+      {% endif %}
+    </div>
+
+    {# Tab: Description #}
+    <div class="tab-pane on fade-up" id="tab-desc">
+      <div class="section-card">
+        <div class="sc-title"><i class="bi bi-file-text"></i> Description complète</div>
+        <div class="proj-desc">{{ projet.description }}</div>
+      </div>
+    </div>
+
+    {# Tab: Compétences #}
+    <div class="tab-pane" id="tab-comp">
+      <div class="section-card">
+        <div class="sc-title"><i class="bi bi-tools"></i> Compétences et prérequis</div>
+        {% if projet.skills %}
+        <div class="tags mb-4">{% for s in projet.skills %}<span class="tag" style="padding:.32rem .8rem;font-size:.8rem;">{{ s }}</span>{% endfor %}</div>
+        {% endif %}
+        {% if projet.requirements %}
+        <div class="proj-desc">{{ projet.requirements }}</div>
+        {% else %}
+        <p class="txt-sm txt-muted">Aucune compétence spécifique renseignée. Renseignez-vous auprès de l'enseignant.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    {# Tab: Candidatures (teacher) #}
+    {% if user.is_authenticated and user.role == 'teacher' and projet.teacher == user %}
+    <div class="tab-pane" id="tab-cands">
+      <div class="section-card">
+        <div class="sc-title"><i class="bi bi-people"></i> Candidatures reçues ({{ projet.applications.count }})</div>
+        {% if projet.applications.all %}
+          {% for c in projet.applications.select_related %}
+          <div class="app-card">
+            <div class="app-top">
+              <div class="app-stu">
+                <div class="app-av">{{ c.student.first_name|first|upper }}{{ c.student.last_name|first|upper }}</div>
+                <div>
+                  <div class="app-name">{{ c.student.get_full_name|default:c.student.username }}</div>
+                  <div class="app-date">{{ c.applied_at|date:"d/m/Y à H:i" }}</div>
+                </div>
+              </div>
+              <span class="status status-{{ c.status }}">{{ c.get_status_display }}</span>
+            </div>
+            <div class="app-motive">{{ c.motivation }}</div>
+            {% if c.status == 'pending' %}
+            <div class="app-acts">
+              <a href="{% url 'gerer_candidature' c.pk 'accept' %}" class="btn btn-sm" style="background:var(--green-pale);color:var(--green);border-color:rgba(30,102,54,.2);">
+                <i class="bi bi-check2"></i> Accepter
+              </a>
+              <a href="{% url 'gerer_candidature' c.pk 'reject' %}" class="btn btn-sm btn-danger">
+                <i class="bi bi-x"></i> Refuser
+              </a>
+            </div>
+            {% elif c.status == 'accepted' %}
+            <p class="txt-xs" style="color:var(--green);"><i class="bi bi-check-circle"></i> Accepté le {{ c.reviewed_at|date:"d/m/Y" }}</p>
+            {% endif %}
+          </div>
+          {% endfor %}
+        {% else %}
+        <div class="empty" style="padding:2.5rem 1rem;">
+          <div class="empty-ico"><i class="bi bi-inbox"></i></div>
+          <p class="txt-sm txt-muted mt-2">Aucune candidature reçue pour ce projet.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  {# ── SIDEBAR ── #}
+  <aside class="detail-sidebar sticky-top fade-up fade-up-1">
+
+    {# Apply card #}
+    {% if user.is_authenticated and user.role == 'student' %}
+    <div class="apply-card">
+      <div class="apply-top">
+        <div class="progress" style="margin-bottom:.65rem;">
+          <div class="progress-fill" style="width:{% widthratio projet.accepted_count projet.max_students 100 %}%;"></div>
+        </div>
+        <div class="spots-big">{{ projet.max_students|add:"-"|add:projet.accepted_count }}</div>
+        <div class="spots-sub">place{{ projet.max_students|pluralize }} disponible{{ projet.max_students|pluralize }}</div>
+      </div>
+      {% if user_candidature %}
+        <div class="text-center">
+          <span class="status status-{{ user_candidature.status }}" style="padding:.5rem 1.1rem;">Candidature : {{ user_candidature.get_status_display }}</span>
+          <p class="txt-xs txt-muted mt-2">Envoyée le {{ user_candidature.applied_at|date:"d/m/Y" }}</p>
+          {% if user_candidature.status == 'accepted' %}
+          <p class="txt-sm mt-2" style="color:var(--green);"><i class="bi bi-check-circle"></i> Félicitations ! Contactez votre encadrant.</p>
+          {% elif user_candidature.status == 'rejected' %}
+          <p class="txt-sm mt-2" style="color:var(--red);"><i class="bi bi-x-circle"></i> Candidature non retenue.</p>
+          {% else %}
+          <p class="txt-sm mt-2 txt-muted"><i class="bi bi-hourglass-split"></i> En attente de réponse.</p>
+          {% endif %}
+        </div>
+      {% elif projet.status == 'open' and not projet.is_full %}
+        <a href="{% url 'postuler' projet.pk %}" class="btn btn-gold btn-block btn-lg">
+          <i class="bi bi-send"></i> Postuler à ce projet
+        </a>
+        <p class="txt-xs txt-muted text-center mt-2"><i class="bi bi-info-circle"></i> Une lettre de motivation sera demandée.</p>
+      {% elif projet.is_full %}
+        <div class="alert alert-warning" style="margin:0;"><span class="alert-ico"><i class="bi bi-exclamation-triangle"></i></span><div class="alert-body">Ce projet est complet.</div></div>
+      {% else %}
+        <div class="alert alert-danger" style="margin:0;"><span class="alert-ico"><i class="bi bi-x-circle"></i></span><div class="alert-body">Candidatures fermées.</div></div>
+      {% endif %}
+    </div>
+    {% elif not user.is_authenticated %}
+    <div class="apply-card">
+      <p class="txt-sm txt-muted text-center mb-3">Connectez-vous pour postuler.</p>
+      <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary btn-block"><i class="bi bi-box-arrow-in-right"></i> Se connecter</a>
+      <p class="txt-xs txt-muted text-center mt-2">Pas de compte ? <a href="{% url 'inscription' %}" style="color:var(--gold);">S'inscrire →</a></p>
+    </div>
+    {% endif %}
+
+    {# Deadline #}
+    {% if projet.deadline %}
+    <div class="deadline-card">
+      <div class="dl-ico"><i class="bi bi-calendar-x"></i></div>
+      <div>
+        <div class="dl-lbl">Date limite</div>
+        <div class="dl-date">{{ projet.deadline|date:"d F Y" }}</div>
+      </div>
+    </div>
+    {% endif %}
+
+    {# Teacher card #}
+    <div class="teacher-card">
+      <div class="eyebrow mb-3">Encadrant</div>
+      <div class="flex gap-3 items-center mb-3">
+        <div class="t-av">{{ projet.teacher.first_name|first|upper }}</div>
+        <div>
+          <div class="t-name">{{ projet.teacher.get_full_name|default:projet.teacher.username }}</div>
+          <div class="t-role">Enseignant · Univ. Douala</div>
+        </div>
+      </div>
+      <div class="divider" style="margin:.6rem 0;"></div>
+      <div class="flex gap-3 txt-xs txt-muted flex-wrap">
+        <span><i class="bi bi-collection"></i> {{ projet.teacher.projects.count }} projet{{ projet.teacher.projects.count|pluralize }}</span>
+        {% if projet.teacher.email %}<span><i class="bi bi-envelope"></i> {{ projet.teacher.email }}</span>{% endif %}
+      </div>
+    </div>
+
+    {# Share #}
+    <div class="teacher-card">
+      <div class="eyebrow mb-3">Partager</div>
+      <button onclick="copyLink()" class="btn btn-outline btn-sm btn-block" id="copyBtn"><i class="bi bi-link-45deg"></i> Copier le lien</button>
+    </div>
+
+  </aside>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('on'));
+  document.getElementById('tab-' + name).classList.add('on');
+  btn.classList.add('on');
+}
+function copyLink() {
+  navigator.clipboard.writeText(window.location.href).then(() => {
+    const b = document.getElementById('copyBtn');
+    b.innerHTML = '<i class="bi bi-check2"></i> Lien copié !';
+    setTimeout(() => b.innerHTML = '<i class="bi bi-link-45deg"></i> Copier le lien', 2000);
+  });
+}
+</script>
+{% endblock %}

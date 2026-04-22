@@ -1,0 +1,153 @@
+{% extends 'projets/base.html' %}
+{% block title %}Postuler — {{ projet.title }}{% endblock %}
+
+{% block extra_css %}
+.apply-layout { display: grid; grid-template-columns: 1fr 300px; gap: 2rem; align-items: start; max-width: 960px; }
+.apply-card   { background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg); padding: 1.85rem; box-shadow: var(--shadow-sm); }
+.proj-snap    { background: var(--ivory-2); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 1.3rem; margin-bottom: 1.4rem; }
+.snap-eye     { font-family: var(--ff-mono); font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: .4rem; }
+.snap-title   { font-family: var(--ff-display); font-size: 1.15rem; font-weight: 700; color: var(--slate); line-height: 1.25; margin-bottom: .35rem; }
+
+/* Quality meter */
+.q-wrap { display: flex; align-items: center; gap: .5rem; margin-top: .4rem; font-size: .77rem; color: var(--muted); }
+.q-bar  { flex: 1; height: 4px; background: var(--ivory-2); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+.q-fill { height: 100%; border-radius: 99px; transition: all .3s ease; width: 0; background: var(--muted); }
+
+/* Aside */
+.tip-list2 { list-style: none; }
+.tip-list2 li { display: flex; align-items: flex-start; gap: .55rem; font-size: .8rem; color: var(--muted); padding: .32rem 0; border-bottom: 1px solid var(--border); }
+.tip-list2 li:last-child { border-bottom: none; }
+.tip-list2 li i { font-size: .85rem; margin-top: 2px; flex-shrink: 0; }
+.steps-list { list-style: none; display: flex; flex-direction: column; gap: .75rem; }
+.step-item  { display: flex; align-items: flex-start; gap: .65rem; }
+.step-n     { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--ff-mono); font-size: .6rem; flex-shrink: 0; margin-top: 1px; }
+.step-t     { font-size: .8rem; color: var(--muted); line-height: 1.5; margin: 0; }
+
+@media(max-width:800px){ .apply-layout { grid-template-columns: 1fr; } }
+{% endblock %}
+
+{% block content %}
+
+<div class="breadcrumb mb-4 fade-up">
+  <a href="{% url 'liste_projets' %}"><i class="bi bi-collection"></i> Projets</a>
+  <span class="breadcrumb-sep">/</span>
+  <a href="{% url 'detail_projet' projet.pk %}">{{ projet.title|truncatechars:32 }}</a>
+  <span class="breadcrumb-sep">/</span>
+  <span>Postuler</span>
+</div>
+
+<div class="apply-layout">
+
+  {# ── FORM ── #}
+  <div class="apply-card fade-up">
+    <div class="eyebrow mb-2">Candidature</div>
+    <h2 style="font-family:var(--ff-display);font-size:1.55rem;margin-bottom:.3rem;">Votre lettre de motivation</h2>
+    <p class="txt-sm txt-muted mb-6">Expliquez pourquoi ce projet vous intéresse et ce que vous apportez à l'encadrant.</p>
+
+    {# Aperçu projet #}
+    <div class="proj-snap">
+      <div class="snap-eye">Projet ciblé</div>
+      <div class="snap-title">{{ projet.title }}</div>
+      <div class="flex gap-3 flex-wrap txt-xs txt-muted">
+        <span><i class="bi bi-person"></i> {{ projet.teacher.get_full_name|default:projet.teacher.username }}</span>
+        <span><i class="bi bi-tag"></i> {{ projet.get_domain_display }}</span>
+        <span><i class="bi bi-people"></i> {{ projet.max_students }} place{{ projet.max_students|pluralize }}</span>
+        {% if projet.deadline %}<span style="color:var(--gold);"><i class="bi bi-calendar-x"></i> {{ projet.deadline|date:"d/m/Y" }}</span>{% endif %}
+      </div>
+    </div>
+
+    <form method="post" novalidate id="applyForm">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label class="form-label req">Lettre de motivation</label>
+        <textarea name="motivation" id="motField" rows="9"
+          class="form-control {% if form.motivation.errors %}err{% endif %}"
+          placeholder="Bonjour Pr. [Nom],&#10;&#10;Je me permets de vous contacter afin de postuler au projet « {{ projet.title }} ».&#10;&#10;[Présentez vos compétences, vos expériences et votre motivation…]&#10;&#10;Cordialement,&#10;[Votre nom]"
+          minlength="50">{{ form.motivation.value|default:'' }}</textarea>
+        <div class="q-wrap">
+          <span>Qualité :</span>
+          <div class="q-bar"><div class="q-fill" id="qFill"></div></div>
+          <span id="qLbl">—</span>
+          <span id="qCnt" style="font-family:var(--ff-mono);font-size:.68rem;">0 car.</span>
+        </div>
+        {% if form.motivation.errors %}<div class="form-error mt-1"><i class="bi bi-exclamation-circle"></i>{{ form.motivation.errors.0 }}</div>{% endif %}
+        <p class="form-hint mt-2"><i class="bi bi-info-circle"></i> Minimum 50 caractères. Une bonne motivation fait la différence !</p>
+      </div>
+
+      <div class="form-group">
+        <label style="display:flex;align-items:flex-start;gap:.55rem;cursor:pointer;font-weight:400;font-size:.875rem;color:var(--slate-3);">
+          <input type="checkbox" id="confirmCk" style="margin-top:3px;accent-color:var(--gold);width:16px;height:16px;flex-shrink:0;" required>
+          Je confirme que les informations fournies sont exactes et que je suis disponible pour mener ce projet.
+        </label>
+      </div>
+
+      <div class="flex gap-3">
+        <button type="submit" class="btn btn-gold btn-lg" id="subBtn"><i class="bi bi-send"></i> Envoyer ma candidature</button>
+        <a href="{% url 'detail_projet' projet.pk %}" class="btn btn-outline btn-lg">Annuler</a>
+      </div>
+    </form>
+  </div>
+
+  {# ── ASIDE ── #}
+  <aside class="sticky-top fade-up fade-up-1">
+    <div class="card mb-4">
+      <div class="eyebrow mb-3">Conseils de rédaction</div>
+      <ul class="tip-list2">
+        <li><i class="bi bi-check-circle" style="color:var(--green);"></i> Compétences techniques liées au projet</li>
+        <li><i class="bi bi-check-circle" style="color:var(--green);"></i> Pourquoi <em>ce</em> sujet précisément</li>
+        <li><i class="bi bi-check-circle" style="color:var(--green);"></i> Projets ou expériences pertinentes</li>
+        <li><i class="bi bi-check-circle" style="color:var(--green);"></i> Ton professionnel et concis</li>
+        <li><i class="bi bi-check-circle" style="color:var(--green);"></i> Relire avant d'envoyer !</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow mb-3">Ce qui se passe ensuite</div>
+      <ul class="steps-list">
+        <li class="step-item">
+          <div class="step-n" style="background:var(--gold-pale);color:var(--gold);">1</div>
+          <p class="step-t">Votre candidature est transmise à l'encadrant.</p>
+        </li>
+        <li class="step-item">
+          <div class="step-n" style="background:var(--teal-pale);color:var(--teal);">2</div>
+          <p class="step-t">L'enseignant examine les candidatures reçues.</p>
+        </li>
+        <li class="step-item">
+          <div class="step-n" style="background:var(--green-pale);color:var(--green);">3</div>
+          <p class="step-t">Vous êtes notifié(e) dès qu'une décision est prise.</p>
+        </li>
+      </ul>
+    </div>
+  </aside>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const f = document.getElementById('motField');
+const fill = document.getElementById('qFill');
+const lbl  = document.getElementById('qLbl');
+const cnt  = document.getElementById('qCnt');
+function updateQ() {
+  const l = f.value.trim().length;
+  cnt.textContent = l + ' car.';
+  let p=0, lab='—', c='var(--muted)';
+  if(l<50)      {p=8;  lab='Trop courte'; c='var(--red)'; }
+  else if(l<150){p=35; lab='Acceptable';  c='var(--amber)'; }
+  else if(l<300){p=65; lab='Bien';        c='var(--teal)'; }
+  else if(l<500){p=85; lab='Très bien';   c='var(--green)'; }
+  else          {p=100;lab='Excellente';  c='var(--green)'; }
+  fill.style.width=p+'%'; fill.style.background=c;
+  lbl.textContent=lab; lbl.style.color=c;
+}
+f?.addEventListener('input', updateQ); updateQ();
+document.getElementById('applyForm')?.addEventListener('submit', e => {
+  if (!document.getElementById('confirmCk').checked) { e.preventDefault(); return; }
+  if (f.value.trim().length<50) { e.preventDefault(); f.focus(); return; }
+  const b = document.getElementById('subBtn');
+  b.innerHTML = '<i class="bi bi-hourglass-split"></i> Envoi…'; b.disabled = true;
+});
+</script>
+{% endblock %}

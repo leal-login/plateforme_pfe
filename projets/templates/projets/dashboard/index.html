@@ -1,0 +1,247 @@
+{% extends 'projets/base.html' %}
+{% block title %}Dashboard — PFE{% endblock %}
+
+{% block extra_css %}
+.dash-greeting { font-family: var(--ff-display); font-size: 2rem; font-weight: 700; color: var(--slate); margin-bottom: .2rem; }
+.dash-greeting em { font-style: italic; color: var(--gold); }
+
+/* Stats row */
+.stats-row { display: grid; gap: 1rem; margin-bottom: 2rem; }
+.sr-4 { grid-template-columns: repeat(4,1fr); }
+@media(max-width:900px){ .sr-4 { grid-template-columns: repeat(2,1fr); } }
+@media(max-width:480px){ .sr-4 { grid-template-columns: 1fr 1fr; } }
+
+/* Dashboard grid */
+.dash-grid { display: grid; grid-template-columns: 1fr 340px; gap: 1.5rem; align-items: start; }
+@media(max-width:920px){ .dash-grid { grid-template-columns: 1fr; } }
+
+/* Dash panels */
+.panel { background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg); }
+.panel-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.1rem 1.4rem; border-bottom: 1px solid var(--border);
+  flex-wrap: wrap; gap: .7rem;
+}
+.panel-title { font-size: .875rem; font-weight: 700; color: var(--slate); display: flex; align-items: center; gap: .45rem; }
+.panel-title i { color: var(--gold); }
+.panel-body { padding: 0; }
+
+/* Rows */
+.proj-row { display: flex; align-items: center; justify-content: space-between; padding: .95rem 1.4rem; border-bottom: 1px solid var(--border); gap: 1rem; transition: background var(--ease); }
+.proj-row:last-child { border-bottom: none; }
+.proj-row:hover { background: var(--ivory); }
+.pr-title { font-size: .875rem; font-weight: 600; color: var(--slate); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr-meta  { font-size: .76rem; color: var(--muted); margin-top: .18rem; display: flex; gap: .9rem; flex-wrap: wrap; }
+.pr-meta span { display: flex; align-items: center; gap: .28rem; }
+.pr-right { display: flex; align-items: center; gap: .55rem; flex-shrink: 0; }
+
+.app-row  { display: flex; align-items: flex-start; padding: .95rem 1.4rem; border-bottom: 1px solid var(--border); gap: .75rem; transition: background var(--ease); }
+.app-row:last-child { border-bottom: none; }
+.app-row:hover { background: var(--ivory); }
+.ar-av    { width: 32px; height: 32px; border-radius: 50%; background: var(--slate); color: var(--gold); font-family: var(--ff-display); font-size: .8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ar-body  { flex: 1; min-width: 0; }
+.ar-name  { font-size: .85rem; font-weight: 600; color: var(--slate); }
+.ar-proj  { font-size: .75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ar-date  { font-family: var(--ff-mono); font-size: .68rem; color: var(--muted); margin-top: .18rem; }
+.ar-acts  { display: flex; gap: .35rem; flex-shrink: 0; }
+
+.cand-row { display: flex; align-items: center; padding: .95rem 1.4rem; border-bottom: 1px solid var(--border); gap: .9rem; transition: background var(--ease); }
+.cand-row:last-child { border-bottom: none; }
+.cand-row:hover { background: var(--ivory); }
+.cd-dot   { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.cd-dot.pending  { background: var(--amber); }
+.cd-dot.accepted { background: var(--green); }
+.cd-dot.rejected { background: var(--red); }
+.cd-body  { flex: 1; min-width: 0; }
+.cd-title { font-size: .875rem; font-weight: 600; color: var(--slate); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cd-meta  { font-size: .76rem; color: var(--muted); margin-top: .15rem; display: flex; gap: .8rem; flex-wrap: wrap; }
+{% endblock %}
+
+{% block content %}
+
+{# ── HEADER ── #}
+<div class="mb-6 fade-up">
+  <div class="flex items-center justify-between flex-wrap gap-3 mb-2">
+    <div>
+      <h1 class="dash-greeting">Bonjour, <em>{{ user.first_name|default:user.username }}</em></h1>
+      <div class="flex items-center gap-2 mt-1">
+        <span class="chip chip-{{ user.role }}">
+          <i class="bi bi-{% if user.role == 'teacher' %}mortarboard{% elif user.role == 'admin' %}shield{% else %}person{% endif %}"></i>
+          {{ user.get_role_display }}
+        </span>
+        <span class="txt-xs txt-muted">· Tableau de bord personnel</span>
+      </div>
+    </div>
+    {% if user.role == 'teacher' or user.role == 'admin' %}
+    <a href="{% url 'creer_projet' %}" class="btn btn-gold"><i class="bi bi-plus-lg"></i> Publier un sujet</a>
+    {% else %}
+    <a href="{% url 'liste_projets' %}" class="btn btn-primary"><i class="bi bi-collection"></i> Explorer les projets</a>
+    {% endif %}
+  </div>
+  <div class="divider-gold"></div>
+</div>
+
+
+{% if user.role == 'teacher' or user.role == 'admin' %}
+
+<div class="stats-row sr-4 fade-up">
+  <div class="stat">
+    <div class="stat-ico" style="background:var(--gold-pale);"><i class="bi bi-collection" style="color:var(--gold);"></i></div>
+    <div class="stat-val">{{ total_projets }}</div>
+    <div class="stat-lbl">Mes projets</div>
+  </div>
+  <div class="stat">
+    <div class="stat-ico" style="background:var(--green-pale);"><i class="bi bi-check-circle" style="color:var(--green);"></i></div>
+    <div class="stat-val">{{ total_ouverts }}</div>
+    <div class="stat-lbl">Ouverts</div>
+  </div>
+  <div class="stat">
+    <div class="stat-ico" style="background:var(--teal-pale);"><i class="bi bi-send" style="color:var(--teal);"></i></div>
+    <div class="stat-val">{{ total_candidatures }}</div>
+    <div class="stat-lbl">Candidatures reçues</div>
+  </div>
+  <div class="stat">
+    <div class="stat-ico" style="background:var(--amber-pale);"><i class="bi bi-hourglass-split" style="color:var(--amber);"></i></div>
+    <div class="stat-val">{{ candidatures_attente|length }}</div>
+    <div class="stat-lbl">En attente</div>
+  </div>
+</div>
+
+<div class="dash-grid fade-up">
+  {# Mes projets #}
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title"><i class="bi bi-collection"></i> Mes projets publiés</div>
+      <a href="{% url 'creer_projet' %}" class="btn btn-gold btn-sm"><i class="bi bi-plus"></i> Nouveau</a>
+    </div>
+    <div class="panel-body">
+      {% if mes_projets %}
+        {% for p in mes_projets %}
+        <div class="proj-row">
+          <div style="flex:1;min-width:0;">
+            <div class="pr-title">{{ p.title }}</div>
+            <div class="pr-meta">
+              <span><i class="bi bi-people"></i> {{ p.nb_candidatures }} candidature{{ p.nb_candidatures|pluralize }}</span>
+              <span><i class="bi bi-check2-circle"></i> {{ p.nb_acceptees }} acceptée{{ p.nb_acceptees|pluralize }}</span>
+              <span><i class="bi bi-tag"></i> {{ p.get_domain_display }}</span>
+            </div>
+          </div>
+          <div class="pr-right">
+            <span class="status status-{{ p.status }}">{{ p.get_status_display }}</span>
+            <a href="{% url 'modifier_projet' p.pk %}" class="btn btn-ghost btn-sm" title="Modifier"><i class="bi bi-pencil"></i></a>
+            <a href="{% url 'detail_projet' p.pk %}" class="btn btn-outline btn-sm">Voir</a>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+      <div class="empty" style="padding:2.5rem 1rem;">
+        <div class="empty-ico"><i class="bi bi-collection"></i></div>
+        <p style="font-size:.9rem;font-weight:600;margin-bottom:.35rem;">Aucun projet publié</p>
+        <p class="txt-sm txt-muted" style="max-width:280px;margin:0 auto .9rem;">Publiez votre premier sujet pour commencer à recevoir des candidatures.</p>
+        <a href="{% url 'creer_projet' %}" class="btn btn-gold btn-sm"><i class="bi bi-plus-lg"></i> Créer un sujet</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {# Candidatures en attente #}
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title"><i class="bi bi-inbox"></i> En attente</div>
+      {% if candidatures_attente %}<span class="status status-pending">{{ candidatures_attente|length }} nouv.</span>{% endif %}
+    </div>
+    <div class="panel-body">
+      {% if candidatures_attente %}
+        {% for c in candidatures_attente %}
+        <div class="app-row">
+          <div class="ar-av">{{ c.student.first_name|first|upper }}{{ c.student.last_name|first|upper }}</div>
+          <div class="ar-body">
+            <div class="ar-name">{{ c.student.get_full_name|default:c.student.username }}</div>
+            <div class="ar-proj">{{ c.project.title|truncatechars:42 }}</div>
+            <div class="ar-date">{{ c.applied_at|date:"d/m/Y" }}</div>
+          </div>
+          <div class="ar-acts">
+            <a href="{% url 'gerer_candidature' c.pk 'accept' %}" class="btn btn-sm" style="background:var(--green-pale);color:var(--green);border-color:rgba(30,102,54,.2);padding:.3rem .55rem;" title="Accepter"><i class="bi bi-check2"></i></a>
+            <a href="{% url 'gerer_candidature' c.pk 'reject' %}" class="btn btn-sm btn-danger" style="padding:.3rem .55rem;" title="Refuser"><i class="bi bi-x"></i></a>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+      <div style="padding:2.5rem 1.4rem;text-align:center;">
+        <i class="bi bi-check2-all" style="font-size:2rem;color:var(--green);opacity:.6;display:block;margin-bottom:.65rem;"></i>
+        <p class="txt-sm txt-muted">Aucune candidature en attente.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+
+{% elif user.role == 'student' %}
+
+<div class="stats-row sr-4 fade-up">
+  <div class="stat">
+    <div class="stat-ico" style="background:var(--teal-pale);"><i class="bi bi-send" style="color:var(--teal);"></i></div>
+    <div class="stat-val">{{ total_candidatures }}</div>
+    <div class="stat-lbl">Candidatures envoyées</div>
+  </div>
+  <div class="stat">
+    <div class="stat-ico" style="background:var(--green-pale);"><i class="bi bi-check-circle" style="color:var(--green);"></i></div>
+    <div class="stat-val" style="color:var(--green);">{{ acceptees }}</div>
+    <div class="stat-lbl">Acceptées</div>
+  </div>
+  <div class="stat">
+    <div class="stat-ico" style="background:var(--amber-pale);"><i class="bi bi-hourglass-split" style="color:var(--amber);"></i></div>
+    <div class="stat-val" style="color:var(--amber);">{{ en_attente }}</div>
+    <div class="stat-lbl">En attente</div>
+  </div>
+  <div class="stat">
+    <div class="stat-ico" style="background:var(--ivory-3);"><i class="bi bi-collection" style="color:var(--muted);"></i></div>
+    <div class="stat-val">{{ projets_ouverts }}</div>
+    <div class="stat-lbl">Projets disponibles</div>
+  </div>
+</div>
+
+<div class="panel fade-up">
+  <div class="panel-head">
+    <div class="panel-title"><i class="bi bi-send"></i> Mes candidatures</div>
+    <a href="{% url 'liste_projets' %}" class="btn btn-outline btn-sm"><i class="bi bi-collection"></i> Trouver un projet</a>
+  </div>
+  <div class="panel-body">
+    {% if mes_candidatures %}
+      {% for c in mes_candidatures %}
+      <div class="cand-row">
+        <div class="cd-dot {{ c.status }}"></div>
+        <div class="cd-body">
+          <a href="{% url 'detail_projet' c.project.pk %}" class="cd-title" style="text-decoration:none;color:inherit;display:block;">{{ c.project.title }}</a>
+          <div class="cd-meta">
+            <span><i class="bi bi-person"></i> {{ c.project.teacher.get_full_name|default:c.project.teacher.username }}</span>
+            <span><i class="bi bi-clock"></i> {{ c.applied_at|date:"d/m/Y" }}</span>
+          </div>
+          {% if c.status == 'accepted' %}
+          <p class="txt-xs mt-1" style="color:var(--green);"><i class="bi bi-check-circle"></i> Félicitations ! Contactez votre encadrant.</p>
+          {% elif c.status == 'rejected' %}
+          <p class="txt-xs mt-1" style="color:var(--red);"><i class="bi bi-x-circle"></i> Candidature non retenue.</p>
+          {% else %}
+          <p class="txt-xs mt-1 txt-muted"><i class="bi bi-hourglass-split"></i> En attente de réponse…</p>
+          {% endif %}
+        </div>
+        <div class="flex gap-2 items-center shrink-0">
+          <span class="status status-{{ c.status }}">{{ c.get_status_display }}</span>
+          <a href="{% url 'detail_projet' c.project.pk %}" class="btn btn-ghost btn-sm"><i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+    <div class="empty" style="padding:3rem 1rem;">
+      <div class="empty-ico"><i class="bi bi-send"></i></div>
+      <p style="font-size:.92rem;font-weight:600;margin-bottom:.4rem;">Aucune candidature</p>
+      <p class="txt-sm txt-muted" style="max-width:320px;margin:0 auto 1.25rem;">Parcourez les sujets disponibles et postulez au projet qui correspond à vos compétences.</p>
+      <a href="{% url 'liste_projets' %}" class="btn btn-primary btn-sm"><i class="bi bi-collection"></i> Explorer les projets</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endif %}
+{% endblock %}

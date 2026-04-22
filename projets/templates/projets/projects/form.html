@@ -1,0 +1,258 @@
+{% extends 'projets/base.html' %}
+{% block title %}{{ action }} un projet — PFE{% endblock %}
+
+{% block extra_css %}
+.form-layout { display: grid; grid-template-columns: 1fr 290px; gap: 2rem; align-items: start; }
+.form-main {}
+.form-aside { display: flex; flex-direction: column; gap: 1rem; }
+.form-card  { background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg); padding: 1.85rem; box-shadow: var(--shadow-sm); }
+.fsec { margin-bottom: 1.9rem; padding-bottom: 1.9rem; border-bottom: 1px solid var(--border); }
+.fsec:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+.fsec-title { font-family: var(--ff-mono); font-size: .66rem; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); margin-bottom: 1.15rem; display: flex; align-items: center; gap: .6rem; }
+.fsec-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* Tag input */
+.tag-input-box {
+  min-height: 50px; display: flex; flex-wrap: wrap; gap: .35rem; align-items: center;
+  border: 1.5px solid var(--border-2); border-radius: var(--r-md); padding: .45rem .75rem;
+  cursor: text; transition: border-color var(--ease), box-shadow var(--ease);
+}
+.tag-input-box:focus-within { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(181,136,42,.12); }
+.tag-input-box input { border: none; outline: none; font-family: var(--ff-body); font-size: .875rem; color: var(--slate); background: transparent; min-width: 140px; flex: 1; padding: .1rem; }
+.tag-input-box input::placeholder { color: var(--whisper); }
+.tag.rm { cursor: pointer; }
+.tag.rm:hover { background: var(--red-pale); color: var(--red); border-color: rgba(131,32,32,.2); }
+
+/* Char counter */
+.cc { font-family: var(--ff-mono); font-size: .67rem; color: var(--muted); text-align: right; margin-top: .22rem; }
+.cc.w { color: var(--amber); } .cc.d { color: var(--red); }
+
+/* Tip card */
+.tip-card { background: var(--gold-pale); border: 1px solid rgba(181,136,42,.25); border-radius: var(--r-lg); padding: 1.15rem 1.25rem; }
+.tip-title { font-size: .8rem; font-weight: 700; color: var(--gold); margin-bottom: .5rem; display: flex; align-items: center; gap: .4rem; }
+.tip-list  { list-style: none; font-size: .78rem; color: var(--slate-3); line-height: 1.7; }
+.tip-list li::before { content: '→ '; color: var(--gold); }
+
+/* Preview card */
+.prev-card { background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg); padding: 1.1rem; }
+.prev-title { font-family: var(--ff-display); font-size: 1.05rem; font-weight: 700; color: var(--slate); min-height: 1.4em; line-height: 1.25; margin-bottom: .4rem; }
+.prev-desc  { font-size: .78rem; color: var(--muted); line-height: 1.6; }
+
+@media(max-width:900px){ .form-layout { grid-template-columns: 1fr; } .form-aside { position: static; } }
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header fade-up">
+  <div class="breadcrumb mb-2">
+    <a href="{% url 'home' %}"><i class="bi bi-house"></i></a><span class="breadcrumb-sep">/</span>
+    <a href="{% url 'dashboard' %}">Dashboard</a><span class="breadcrumb-sep">/</span>
+    <span>{{ action }} un projet</span>
+  </div>
+  <h1>{{ action }} un sujet de PFE</h1>
+  <p class="txt-sm txt-muted mt-1">Renseignez les informations du projet pour le rendre visible aux étudiants.</p>
+</div>
+
+<div class="form-layout fade-up">
+
+  {# ── FORM ── #}
+  <div class="form-main">
+    <div class="form-card">
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {# Infos générales #}
+        <div class="fsec">
+          <div class="fsec-title">Informations générales</div>
+          <div class="form-group">
+            <label class="form-label req">Titre du projet</label>
+            <input type="text" name="title" id="titleInp" value="{{ form.title.value|default:'' }}" maxlength="200"
+              class="form-control {% if form.title.errors %}err{% endif %}"
+              placeholder="Ex : Système de détection de fraude par Machine Learning">
+            <div id="titleCC" class="cc">0 / 200</div>
+            {% if form.title.errors %}<div class="form-error"><i class="bi bi-exclamation-circle"></i>{{ form.title.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="form-row fr-2">
+            <div class="form-group">
+              <label class="form-label req">Domaine</label>
+              <select name="domain" class="form-select">
+                {% for val, label in form.fields.domain.choices %}<option value="{{ val }}" {% if form.domain.value == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label req">Statut</label>
+              <select name="status" class="form-select">
+                <option value="open"      {% if form.status.value == 'open' or not form.status.value %}selected{% endif %}>🟢 Ouvert aux candidatures</option>
+                <option value="closed"    {% if form.status.value == 'closed' %}selected{% endif %}>🔴 Fermé</option>
+                <option value="completed" {% if form.status.value == 'completed' %}selected{% endif %}>✅ Terminé</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row fr-2">
+            <div class="form-group">
+              <label class="form-label req">Nombre max. d'étudiants</label>
+              <input type="number" name="max_students" value="{{ form.max_students.value|default:'1' }}" min="1" max="10" class="form-control">
+              <p class="form-hint">Le projet se fermera automatiquement.</p>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Date limite de candidature</label>
+              <input type="date" name="deadline" value="{{ form.deadline.value|default:'' }}" class="form-control">
+              <p class="form-hint">Optionnel. Affichée aux étudiants.</p>
+            </div>
+          </div>
+        </div>
+
+        {# Description #}
+        <div class="fsec">
+          <div class="fsec-title">Description</div>
+          <div class="form-group">
+            <label class="form-label req">Description complète</label>
+            <textarea name="description" id="descInp" rows="7"
+              class="form-control {% if form.description.errors %}err{% endif %}"
+              placeholder="Décrivez le contexte, les objectifs, la méthodologie et les livrables attendus…">{{ form.description.value|default:'' }}</textarea>
+            <div id="descCC" class="cc">0 caractère</div>
+            {% if form.description.errors %}<div class="form-error"><i class="bi bi-exclamation-circle"></i>{{ form.description.errors.0 }}</div>{% endif %}
+            <p class="form-hint">Minimum 100 caractères. Soyez précis pour attirer les meilleurs candidats.</p>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Prérequis et compétences attendues</label>
+            <textarea name="requirements" rows="4" class="form-control" placeholder="Connaissances préalables, outils ou langages maîtrisés…">{{ form.requirements.value|default:'' }}</textarea>
+          </div>
+        </div>
+
+        {# Skills tags #}
+        <div class="fsec">
+          <div class="fsec-title">Compétences clés (tags)</div>
+          <div class="form-group">
+            <label class="form-label">Technologies et compétences</label>
+            <div class="tag-input-box" id="tagBox" onclick="document.getElementById('tagInp').focus()">
+              <div id="tagDisplay"></div>
+              <input type="text" id="tagInp" placeholder="Tapez et appuyez sur Entrée…" autocomplete="off">
+            </div>
+            <input type="hidden" name="skills_json" id="skillsJson" value="{{ form.skills_json.value|default:'[]' }}">
+            <p class="form-hint mt-2"><i class="bi bi-tag"></i> Ex : Python, Machine Learning, React… Entrée ou virgule pour ajouter.</p>
+          </div>
+          <div>
+            <p class="txt-xs txt-muted mb-2">Suggestions :</p>
+            <div class="tags" id="suggestions">
+              {% with suggestions="Python,Machine Learning,Django,React,SQL,Java,Data Science,Réseau,Sécurité,IoT,Mobile,C++" %}
+<div class="tags" id="suggestions">
+  <span class="tag" style="cursor:pointer;" onclick="addTag('Python')">+ Python</span>
+  <span class="tag" style="cursor:pointer;" onclick="addTag('Machine Learning')">+ Machine Learning</span>
+  <span class="tag" style="cursor:pointer;" onclick="addTag('Django')">+ Django</span>
+  <span class="tag" style="cursor:pointer;" onclick="addTag('React')">+ React</span>
+  <span class="tag" style="cursor:pointer;" onclick="addTag('SQL')">+ SQL</span>
+  <span class="tag" style="cursor:pointer;" onclick="addTag('Java')">+ Java</span>
+  <span class="tag" style="cursor:pointer;" onclick="addTag('Data Science')">+ Data Science</span>
+  <span class="tag" style="cursor:pointer;" onclick="addTag('Réseau')">+ Réseau</span>
+  <span class="tag" style="cursor:pointer;" onclick="addTag('Sécurité')">+ Sécurité</span>
+  <span class="tag" style="cursor:pointer;" onclick="addTag('IoT')">+ IoT</span>
+  <span class="tag" style="cursor:pointer;" onclick="addTag('Mobile')">+ Mobile</span>
+  <span class="tag" style="cursor:pointer;" onclick="addTag('C++')">+ C++</span>
+</div>
+{% endwith %}
+            </div>
+          </div>
+        </div>
+
+        {# Actions #}
+        <div class="flex gap-3 flex-wrap">
+          <button type="submit" class="btn btn-primary btn-lg">
+            <i class="bi bi-check2-circle"></i>
+            {% if projet %}Mettre à jour{% else %}Publier le sujet{% endif %}
+          </button>
+          <a href="{% url 'dashboard' %}" class="btn btn-outline btn-lg">Annuler</a>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  {# ── ASIDE ── #}
+  <aside class="form-aside sticky-top">
+
+    <div class="tip-card">
+      <div class="tip-title"><i class="bi bi-lightbulb"></i> Conseils</div>
+      <ul class="tip-list">
+        <li>Titre clair et descriptif</li>
+        <li>Objectifs mesurables</li>
+        <li>Précisez les outils/technologies</li>
+        <li>Indiquez le niveau requis (M1, M2…)</li>
+        <li>Ajoutez une deadline</li>
+      </ul>
+    </div>
+
+    <div class="prev-card">
+      <div class="eyebrow mb-2">Aperçu</div>
+      <div id="prevTitle" class="prev-title">—</div>
+      <div id="prevDesc"  class="prev-desc">Commencez à rédiger…</div>
+    </div>
+
+    {% if projet %}
+    <div style="background:#fff;border:1px solid rgba(131,32,32,.2);border-radius:var(--r-lg);padding:1.1rem;">
+      <div class="eyebrow mb-2">Zone dangereuse</div>
+      <a href="{% url 'supprimer_projet' projet.pk %}" class="btn btn-danger btn-sm btn-block"><i class="bi bi-trash"></i> Supprimer ce projet</a>
+    </div>
+    {% endif %}
+
+  </aside>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* Counters */
+function counter(inpId, ccId, max) {
+  const i = document.getElementById(inpId), c = document.getElementById(ccId);
+  if (!i||!c) return;
+  const u = () => {
+    const l = i.value.length;
+    c.textContent = max ? `${l} / ${max}` : `${l} caractère${l>1?'s':''}`;
+    c.className = 'cc' + (max&&l>max*.88?' w':'') + (max&&l>=max?' d':'');
+  };
+  i.addEventListener('input', u); u();
+}
+counter('titleInp','titleCC',200);
+counter('descInp','descCC',0);
+
+/* Preview */
+const tI = document.getElementById('titleInp');
+const dI = document.getElementById('descInp');
+function updatePreview() {
+  document.getElementById('prevTitle').textContent = tI?.value || '—';
+  const v = dI?.value.trim() || '';
+  document.getElementById('prevDesc').textContent = v ? (v.length>100?v.slice(0,100)+'…':v) : 'Commencez à rédiger…';
+}
+tI?.addEventListener('input', updatePreview);
+dI?.addEventListener('input', updatePreview);
+updatePreview();
+
+/* Tags */
+let skills = [];
+try { skills = JSON.parse(document.getElementById('skillsJson').value||'[]'); } catch(e){}
+
+function renderTags() {
+  const d = document.getElementById('tagDisplay');
+  d.innerHTML = '';
+  skills.forEach((s,i) => {
+    const t = document.createElement('span');
+    t.className = 'tag rm'; t.textContent = s; t.title = 'Cliquer pour supprimer';
+    t.onclick = () => { skills.splice(i,1); renderTags(); sync(); };
+    d.appendChild(t);
+  });
+}
+function sync() { document.getElementById('skillsJson').value = JSON.stringify(skills); }
+function addTag(v) {
+  const s = v.trim().replace(',','');
+  if (s && !skills.includes(s) && skills.length<12) { skills.push(s); renderTags(); sync(); }
+}
+const inp = document.getElementById('tagInp');
+inp?.addEventListener('keydown', e => {
+  if (e.key==='Enter'||e.key===',') { e.preventDefault(); addTag(inp.value); inp.value=''; }
+  else if (e.key==='Backspace'&&!inp.value&&skills.length) { skills.pop(); renderTags(); sync(); }
+});
+inp?.addEventListener('blur', () => { if(inp.value.trim()){addTag(inp.value);inp.value='';} });
+renderTags();
+</script>
+{% endblock %}

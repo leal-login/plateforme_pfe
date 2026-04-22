@@ -1,0 +1,177 @@
+{% extends 'projets/base.html' %}
+{% block title %}Projets — PFE{% endblock %}
+
+{% block extra_css %}
+.filter-bar { background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg); padding: 1.15rem 1.4rem; margin-bottom: 2rem; box-shadow: var(--shadow-xs); }
+.filter-bar form { display: flex; gap: .7rem; flex-wrap: wrap; align-items: flex-end; }
+.ff { display: flex; flex-direction: column; gap: .3rem; }
+.ff label { font-family: var(--ff-mono); font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.ff .form-control, .ff .form-select { min-width: 170px; }
+.search-box { position: relative; flex: 1; min-width: 200px; }
+.search-box i { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: .85rem; pointer-events: none; }
+.search-box input { padding-left: 2.5rem; }
+
+.results-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.15rem; flex-wrap: wrap; gap: .75rem; }
+.results-count strong { font-weight: 700; color: var(--slate); }
+.sort-sel { font-size: .8rem; color: var(--slate-3); background: none; border: 1px solid var(--border); border-radius: var(--r-sm); padding: .28rem .6rem; cursor: pointer; }
+
+.active-chips { display: flex; align-items: center; gap: .4rem; margin-bottom: .9rem; flex-wrap: wrap; }
+.chip-active { display: inline-flex; align-items: center; gap: .35rem; background: var(--gold-pale); color: var(--gold); border: 1px solid rgba(181,136,42,.25); border-radius: 40px; padding: .18rem .65rem; font-size: .75rem; font-family: var(--ff-mono); }
+.chip-active a { color: var(--gold); opacity: .7; }
+.chip-active a:hover { opacity: 1; }
+
+/* List cards */
+.proj-list { display: grid; gap: .9rem; }
+.plc {
+  background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg);
+  padding: 1.4rem 1.65rem; display: grid; grid-template-columns: 1fr auto;
+  gap: 1rem; align-items: start; transition: all var(--ease);
+}
+.plc:hover { box-shadow: var(--shadow-md); border-color: var(--border-2); transform: translateY(-1px); }
+.plc-domain { font-family: var(--ff-mono); font-size: .63rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: .55rem; display: flex; align-items: center; gap: .6rem; }
+.plc-title  { font-family: var(--ff-display); font-size: 1.2rem; font-weight: 700; color: var(--slate); line-height: 1.25; margin-bottom: .45rem; }
+.plc-title a { color: inherit; }
+.plc-title a:hover { color: var(--gold); }
+.plc-desc   { font-size: .845rem; color: var(--slate-3); line-height: 1.7; margin-bottom: .8rem; }
+.plc-meta   { display: flex; align-items: center; gap: 1.15rem; flex-wrap: wrap; }
+.plc-meta-i { display: flex; align-items: center; gap: .32rem; font-size: .78rem; color: var(--muted); }
+.plc-right  { display: flex; flex-direction: column; align-items: flex-end; gap: .8rem; min-width: 120px; }
+.spots-box  { text-align: center; }
+.spots-num  { font-family: var(--ff-display); font-size: 1.5rem; font-weight: 700; color: var(--slate); line-height: 1; }
+.spots-lbl  { font-family: var(--ff-mono); font-size: .59rem; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin-top: .1rem; }
+@media(max-width:660px){ .plc { grid-template-columns: 1fr; } .plc-right { flex-direction: row; align-items: center; } }
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header fade-up">
+  <div class="flex items-center justify-between flex-wrap gap-3">
+    <div>
+      <div class="eyebrow mb-2">Catalogue</div>
+      <h1>Projets de fin d'études</h1>
+      <p class="txt-sm txt-muted mt-1">Découvrez les sujets proposés par nos enseignants et postulez en ligne.</p>
+    </div>
+    {% if user.is_authenticated and user.role == 'teacher' %}
+    <a href="{% url 'creer_projet' %}" class="btn btn-gold"><i class="bi bi-plus-lg"></i> Publier un sujet</a>
+    {% endif %}
+  </div>
+</div>
+
+{# ── FILTER BAR ── #}
+<div class="filter-bar fade-up">
+  <form method="get">
+    <div class="ff" style="flex:1;">
+      <label>Rechercher</label>
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Titre, description, compétence…">
+      </div>
+    </div>
+    <div class="ff">
+      <label>Domaine</label>
+      <select name="domaine" class="form-select">
+        <option value="">Tous les domaines</option>
+        {% for val, label in domaines %}<option value="{{ val }}" {% if domaine == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="ff">
+      <label>Statut</label>
+      <select name="statut" class="form-select">
+        <option value="">Tous</option>
+        <option value="open"      {% if statut == 'open' %}selected{% endif %}>Ouverts</option>
+        <option value="closed"    {% if statut == 'closed' %}selected{% endif %}>Fermés</option>
+        <option value="completed" {% if statut == 'completed' %}selected{% endif %}>Terminés</option>
+      </select>
+    </div>
+    <div class="ff" style="justify-content:flex-end;">
+      <label>&nbsp;</label>
+      <div class="flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i> Filtrer</button>
+        {% if q or domaine or statut %}<a href="{% url 'liste_projets' %}" class="btn btn-outline" title="Réinitialiser"><i class="bi bi-x-lg"></i></a>{% endif %}
+      </div>
+    </div>
+  </form>
+</div>
+
+{# Active chips #}
+{% if q or domaine %}
+<div class="active-chips">
+  <span class="txt-xs txt-muted">Filtres :</span>
+  {% if q %}<span class="chip-active">« {{ q }} » <a href="?{% if domaine %}domaine={{ domaine }}{% endif %}">×</a></span>{% endif %}
+  {% if domaine %}<span class="chip-active">{{ domaine }} <a href="?{% if q %}q={{ q }}{% endif %}">×</a></span>{% endif %}
+</div>
+{% endif %}
+
+<div class="results-bar fade-up">
+  <p class="txt-sm txt-muted"><strong>{{ total }}</strong> projet{{ total|pluralize }} trouvé{{ total|pluralize }}</p>
+</div>
+
+{# ── PROJECT LIST ── #}
+{% if page_obj %}
+<div class="proj-list">
+  {% for projet in page_obj %}
+  <div class="plc fade-up" style="animation-delay:{{ forloop.counter0 }}0ms">
+    <div>
+      <div class="plc-domain">
+        <span>{{ projet.get_domain_display }}</span>
+        <span class="status status-{{ projet.status }}">{{ projet.get_status_display }}</span>
+        {% if projet.deadline %}<span><i class="bi bi-calendar3" style="font-size:.75rem;"></i> {{ projet.deadline|date:"d M Y" }}</span>{% endif %}
+      </div>
+      <h2 class="plc-title"><a href="{% url 'detail_projet' projet.pk %}">{{ projet.title }}</a></h2>
+      <p class="plc-desc">{{ projet.description|truncatechars:180 }}</p>
+      {% if projet.skills %}
+      <div class="tags mb-3">{% for s in projet.skills|slice:":5" %}<span class="tag">{{ s }}</span>{% endfor %}</div>
+      {% endif %}
+      <div class="plc-meta">
+        <span class="plc-meta-i">
+          <div class="mini-avatar" style="width:20px;height:20px;font-size:.52rem;background:var(--ivory-2);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--ff-mono);color:var(--slate-3);">{{ projet.teacher.first_name|first|upper }}{{ projet.teacher.last_name|first|upper }}</div>
+          {{ projet.teacher.get_full_name|default:projet.teacher.username }}
+        </span>
+        <span class="plc-meta-i"><i class="bi bi-people"></i> {{ projet.accepted_count }}/{{ projet.max_students }}</span>
+        <span class="plc-meta-i"><i class="bi bi-clock"></i> {{ projet.created_at|date:"d/m/Y" }}</span>
+        {% if projet.pending_count %}<span class="plc-meta-i" style="color:var(--amber);"><i class="bi bi-hourglass-split"></i> {{ projet.pending_count }} en attente</span>{% endif %}
+      </div>
+    </div>
+    <div class="plc-right">
+      <div class="spots-box">
+        <div class="progress" style="width:90px;margin-bottom:.35rem;">
+          <div class="progress-fill" style="width:{% widthratio projet.accepted_count projet.max_students 100 %}%;"></div>
+        </div>
+        <div class="spots-num">{{ projet.max_students|add:"-"|add:projet.accepted_count }}</div>
+        <div class="spots-lbl">dispo.</div>
+      </div>
+      <div class="flex flex-col gap-2 w-full">
+        <a href="{% url 'detail_projet' projet.pk %}" class="btn btn-outline btn-sm btn-block">Voir <i class="bi bi-arrow-right"></i></a>
+        {% if user.is_authenticated and user.role == 'student' and projet.status == 'open' and not projet.is_full %}
+        <a href="{% url 'postuler' projet.pk %}" class="btn btn-gold btn-sm btn-block"><i class="bi bi-send"></i> Postuler</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{# PAGINATION #}
+{% if page_obj.has_other_pages %}
+<ul class="pagination">
+  {% if page_obj.has_previous %}<li><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ q }}&domaine={{ domaine }}"><i class="bi bi-chevron-left"></i></a></li>
+  {% else %}<li><span class="page-link disable"><i class="bi bi-chevron-left"></i></span></li>{% endif %}
+  {% for num in page_obj.paginator.page_range %}
+    {% if page_obj.number == num %}<li><span class="page-link cur">{{ num }}</span></li>
+    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}<li><a class="page-link" href="?page={{ num }}&q={{ q }}&domaine={{ domaine }}">{{ num }}</a></li>{% endif %}
+  {% endfor %}
+  {% if page_obj.has_next %}<li><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ q }}&domaine={{ domaine }}"><i class="bi bi-chevron-right"></i></a></li>
+  {% else %}<li><span class="page-link disable"><i class="bi bi-chevron-right"></i></span></li>{% endif %}
+</ul>
+{% endif %}
+
+{% else %}
+<div class="empty fade-up">
+  <div class="empty-ico"><i class="bi bi-search"></i></div>
+  <h3 style="font-size:1.1rem;margin-bottom:.45rem;">Aucun projet trouvé</h3>
+  <p class="txt-sm txt-muted" style="max-width:340px;margin:0 auto 1.4rem;">{% if q %}Aucun résultat pour « {{ q }} ».{% else %}Aucun projet disponible.{% endif %}</p>
+  <a href="{% url 'liste_projets' %}" class="btn btn-outline btn-sm">Réinitialiser</a>
+</div>
+{% endif %}
+
+{% endblock %}
